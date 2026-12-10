@@ -1,0 +1,322 @@
+# Day 192 — ReAct: Reason, Act and Observe
+
+**Week 28:** Agent Foundations — Phase 6  
+**Date:** Wednesday, 9 December 2026  
+**Commit:** 192 of 365
+
+## 1. What is ReAct?
+
+ReAct stands for **Reasoning + Acting**.
+
+It is an approach to building AI agents where a language model reasons about a task, takes an action using a tool, observes the result and uses that observation to decide what to do next.
+
+A simple chatbot usually follows:
+
+**User Input → AI Response**
+
+An agent using the ReAct approach follows:
+
+**Reason → Act → Observe → Reason Again**
+
+This allows an agent to interact with external tools instead of relying only on its existing knowledge.
+
+## 2. Understanding the three stages
+
+### Stage 1: Reason
+
+The agent analyses the current task and decides what action is required.
+
+Example:
+
+User: Calculate 15 multiplied by 6.
+
+Agent reasoning:
+
+"I need to multiply two numbers. I should use the multiplication tool."
+
+### Stage 2: Act
+
+The agent executes the selected action.
+
+Example:
+
+```python
+result = multiply(15, 6)
+```
+
+The tool performs the calculation.
+
+### Stage 3: Observe
+
+The agent receives and examines the result returned by the tool.
+
+Example:
+
+```text
+Observation: 90
+```
+
+The agent can now use this result to produce its final answer or decide whether another action is necessary.
+
+## 3. Why is observation important?
+
+Imagine an agent that can search the internet.
+
+It receives the task:
+
+"Find the latest information about Python."
+
+The workflow could be:
+
+| Stage | What happens |
+|---|---|
+| Reason | I need current information. |
+| Act | Call the search tool. |
+| Observe | Receive search results. |
+| Reason again | Identify the relevant information. |
+| Act again | Search for additional details if needed. |
+| Observe again | Examine the new results. |
+| Final response | Summarise the information. |
+
+Without observation, the agent cannot use the results of its actions to guide its next decision.
+
+**Key concept:** An action produces a result. An observation makes that result available to the agent.
+
+## 4. The ReAct loop architecture
+
+The basic architecture is:
+
+```text
+        USER GOAL
+            |
+            v
+         REASON
+            |
+            v
+           ACT
+            |
+            v
+        OBSERVE
+            |
+            v
+     Is the task complete?
+         /       \
+       No         Yes
+       |           |
+       v           v
+     REASON     FINAL ANSWER
+       |
+       v
+      ACT
+```
+
+The agent repeats the process until it completes the task or reaches a stopping condition.
+
+## 5. What is an observation?
+
+An observation is information returned after an agent performs an action.
+
+Different tools return different observations.
+
+| Tool | Example observation |
+|---|---|
+| Calculator | 90 |
+| Web search | List of search results |
+| Database | Retrieved records |
+| File reader | File contents |
+| Weather API | Temperature and conditions |
+
+An observation is not necessarily the final answer.
+
+It is information the agent uses to decide what to do next.
+
+## 6. BUILD: Implement the observation step using Python
+
+We will continue with the simple agent from Day 190.
+
+Our agent has two tools:
+
+- Addition
+- Multiplication
+
+Today, we will add an observation function and use its result in the agent workflow.
+
+### Step 1: Create the tools
+
+```python
+def add(a, b):
+    return a + b
+
+
+def multiply(a, b):
+    return a * b
+```
+
+These functions perform the actual calculations.
+
+### Step 2: Create the reasoning function
+
+```python
+def reason(task):
+
+    if "add" in task.lower():
+        return "add"
+
+    elif "multiply" in task.lower():
+        return "multiply"
+
+    else:
+        return "unknown"
+```
+
+This function decides which tool to use.
+
+### Step 3: Create the action function
+
+```python
+def act(tool, a, b):
+
+    if tool == "add":
+        return add(a, b)
+
+    elif tool == "multiply":
+        return multiply(a, b)
+
+    else:
+        return None
+```
+
+The action function executes the selected tool.
+
+### Step 4: Add the observation function
+
+```python
+def observe(result):
+
+    print("Observation:", result)
+
+    return result
+```
+
+This function receives the result of the action and makes it available to the agent.
+
+### Step 5: Connect everything
+
+```python
+def agent(task, a, b):
+
+    print("Goal:", task)
+
+    # Reason
+    selected_tool = reason(task)
+
+    print("Reasoning: I will use", selected_tool)
+
+    # Act
+    result = act(selected_tool, a, b)
+
+    # Observe
+    observation = observe(result)
+
+    # Final response
+    if observation is not None:
+        print("Final answer:", observation)
+    else:
+        print("I could not complete the task.")
+
+
+agent("multiply these numbers", 15, 6)
+```
+
+Expected output:
+
+```text
+Goal: multiply these numbers
+Reasoning: I will use multiply
+Observation: 90
+Final answer: 90
+```
+
+We now have three separate stages:
+
+1. Reasoning selects a tool.
+2. Action executes the tool.
+3. Observation receives the result.
+
+## 7. Important: Observation versus reasoning
+
+These two concepts are different.
+
+**Observation:** What happened?
+
+Example: The calculator returned 90.
+
+**Reasoning:** What should I do with that information?
+
+Example: The result is 90, so the calculation is complete.
+
+The observation provides information. Reasoning uses that information to decide the next step.
+
+## 8. Limitations of our implementation
+
+Our agent is still very basic.
+
+It uses Python conditions rather than an LLM to make decisions.
+
+It also completes only one tool action at a time.
+
+A more advanced ReAct agent would:
+
+- Use an LLM to decide which tool to call.
+- Pass tool results back into the model.
+- Decide whether another action is necessary.
+- Handle tool errors.
+- Stop when the task is complete.
+
+We are learning the underlying architecture before introducing agent frameworks.
+
+## 9. Key concepts to remember
+
+| Concept | Meaning |
+|---|---|
+| ReAct | Reasoning and acting approach |
+| Reason | Decide what action to take |
+| Act | Execute the selected action |
+| Observe | Receive the action's result |
+| Observation | Information returned by a tool |
+| Agent loop | Repeated reasoning, acting and observing |
+| Stopping condition | Determines when the agent should finish |
+
+## 10. Key takeaway
+
+An agent should not blindly execute actions.
+
+It needs to inspect the results and use them to decide what happens next.
+
+**Remember:**
+
+REASON → ACT → OBSERVE → REASON AGAIN
+
+This is a fundamental pattern behind tool-using AI agents.
+
+---
+
+## Day 192 — Completion checklist
+
+### Learning
+- [ ] Understand ReAct.
+- [ ] Understand reasoning.
+- [ ] Understand acting.
+- [ ] Understand observation.
+- [ ] Understand why observations are important.
+
+### Building
+- [ ] Reuse the Day 190 tools.
+- [ ] Implement the observation function.
+- [ ] Connect reasoning, action and observation.
+- [ ] Test addition.
+- [ ] Test multiplication.
+- [ ] Test an unsupported task.
+- [ ] Commit and push to GitHub.
+
+**Next step:** Build a more complete agent loop that can make multiple tool calls before returning its final answer.
