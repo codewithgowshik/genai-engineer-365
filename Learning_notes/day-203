@@ -1,0 +1,419 @@
+# Day 203 – Short-Term Memory in AI Agents
+
+**Phase 6:** AI Agents – Foundations  
+**Week 30:** Memory & Planning  
+**Topic:** Short-Term vs Long-Term Memory  
+**Build:** Add Short-Term Memory to the Agent
+
+---
+
+## 1. What Is AI Agent Memory?
+
+Memory is the ability of an AI agent to store and retrieve information from previous interactions.
+
+Without memory, an agent treats every user request as a separate task.
+
+With memory, an agent can retain previous information and use it to maintain context.
+
+For example:
+
+**User:** My name is Gowshik.
+
+**Agent:** Nice to meet you!
+
+**User:** What is my name?
+
+**Agent:** Your name is Gowshik.
+
+The agent can answer because the previous interaction is available in its memory.
+
+## 2. Why Do AI Agents Need Memory?
+
+Memory helps agents:
+
+- Maintain conversation context.
+- Remember previous interactions.
+- Track ongoing tasks.
+- Understand follow-up instructions.
+- Retain relevant information.
+- Provide more contextual responses.
+
+Memory is an important component of intelligent agent systems.
+
+## 3. What Is Short-Term Memory?
+
+Short-term memory stores temporary information during an ongoing conversation or task.
+
+For example:
+
+```text
+User: My name is Gowshik.
+
+Agent: Nice to meet you!
+
+User: I am learning Python.
+
+Agent: That's great!
+
+User: What am I learning?
+
+Agent: You are learning Python.
+```
+
+The agent uses previously stored information to understand the conversation.
+
+Short-term memory is commonly used for conversation history and temporary task context.
+
+## 4. What Is Long-Term Memory?
+
+Long-term memory stores information that should remain available beyond the current conversation or session.
+
+For example:
+
+- User preferences.
+- Important project information.
+- Previously saved facts.
+- Frequently used settings.
+- Historical interactions.
+
+Long-term memory generally requires persistent storage.
+
+Examples of storage technologies:
+
+- SQLite
+- PostgreSQL
+- MongoDB
+- Vector databases
+
+## 5. Short-Term vs Long-Term Memory
+
+| Feature | Short-Term Memory | Long-Term Memory |
+|---|---|---|
+| Purpose | Temporary context | Persistent information |
+| Duration | Current session or task | Across sessions |
+| Storage | Python lists and dictionaries | Databases or persistent storage |
+| Example | Previous conversation messages | Saved user preferences |
+| Persistence | Usually temporary | Persistent |
+| Complexity | Relatively simple | More complex |
+
+**Key difference:**
+
+Short-term memory helps an agent remember what is happening now.
+
+Long-term memory helps an agent retain useful information for the future.
+
+## 6. How Does Short-Term Memory Work?
+
+A basic short-term memory system follows this workflow:
+
+```text
+        USER
+          |
+          v
+       AI AGENT
+          |
+          v
+   SHORT-TERM MEMORY
+          |
+          v
+   STORE CONVERSATION
+          |
+          v
+   RETRIEVE HISTORY
+          |
+          v
+    PROCESS MESSAGE
+          |
+          v
+    GENERATE RESPONSE
+          |
+          v
+    UPDATE MEMORY
+```
+
+The agent stores previous interactions and can retrieve them when processing new messages.
+
+## 7. Implementing Short-Term Memory Using Python
+
+In Day 204, we created a file called:
+
+`memory.py`
+
+We used a Python class to organise memory functionality.
+
+```python
+class ShortTermMemory:
+
+    def __init__(self, max_messages=10):
+        self.messages = []
+        self.max_messages = max_messages
+
+    def add_message(self, role, content):
+
+        message = {
+            "role": role,
+            "content": content
+        }
+
+        self.messages.append(message)
+
+        if len(self.messages) > self.max_messages:
+            self.messages.pop(0)
+
+    def get_memory(self):
+        return self.messages
+
+    def clear_memory(self):
+        self.messages.clear()
+
+    def show_memory(self):
+
+        for message in self.messages:
+            print(f"{message['role']}: {message['content']}")
+```
+
+This class provides the basic functionality needed to store and manage conversation history.
+
+## 8. Understanding the Python Concepts
+
+### A. Classes
+
+A class is a blueprint for creating objects.
+
+```python
+class ShortTermMemory:
+```
+
+We created a class to group memory-related data and functions.
+
+### B. Constructor
+
+```python
+def __init__(self, max_messages=10):
+```
+
+The constructor executes automatically when an object is created.
+
+It initialises the memory list and maximum message limit.
+
+### C. Python Lists
+
+```python
+self.messages = []
+```
+
+A list stores multiple items in a single variable.
+
+We use a list to store conversation messages.
+
+### D. Python Dictionaries
+
+```python
+message = {
+    "role": "user",
+    "content": "My name is Gowshik."
+}
+```
+
+A dictionary stores information using key-value pairs.
+
+Here:
+
+- `role` identifies who sent the message.
+- `content` contains the message itself.
+
+### E. append()
+
+```python
+self.messages.append(message)
+```
+
+Adds a new message to the end of the list.
+
+### F. pop()
+
+```python
+self.messages.pop(0)
+```
+
+Removes the oldest message from the list.
+
+### G. clear()
+
+```python
+self.messages.clear()
+```
+
+Removes all stored messages.
+
+## 9. Limiting Short-Term Memory
+
+We configured our memory to retain a maximum of 10 messages.
+
+```python
+if len(self.messages) > self.max_messages:
+    self.messages.pop(0)
+```
+
+This means that when the number of stored messages exceeds the limit, the oldest message is removed.
+
+Example:
+
+If the memory contains 10 messages and we add another message, the first message is removed.
+
+This prevents the conversation history from growing indefinitely.
+
+**Important:** Our current implementation counts individual messages, not complete user-assistant conversation pairs. It may therefore retain an incomplete conversation at the boundary.
+
+## 10. Connecting Memory to the AI Agent
+
+We imported our memory class into `main.py`.
+
+```python
+from memory import ShortTermMemory
+```
+
+Then created a memory object:
+
+```python
+memory = ShortTermMemory(max_messages=10)
+```
+
+Whenever the agent receives a task, we store the user message:
+
+```python
+memory.add_message("user", task)
+```
+
+After executing the task, we store the agent response:
+
+```python
+memory.add_message("assistant", str(result))
+```
+
+This allows the agent to maintain a temporary history of its interactions.
+
+## 11. Retrieving Conversation History
+
+We can retrieve the stored messages using:
+
+```python
+memory.get_memory()
+```
+
+We can also display the conversation history:
+
+```python
+memory.show_memory()
+```
+
+Example:
+
+```text
+user: My name is Gowshik.
+assistant: Nice to meet you!
+user: I am learning Python.
+assistant: That's great!
+```
+
+The stored history can later be incorporated into an LLM prompt to help the agent understand follow-up questions.
+
+## 12. Important Limitation of Our Implementation
+
+Our Day 204 implementation stores conversation history, but it does not automatically make the agent context-aware.
+
+For example:
+
+```text
+User: My name is Gowshik.
+
+User: What is my name?
+```
+
+Although the first message is stored, our current rule-based `reason()` function does not retrieve the name from memory.
+
+To make the agent context-aware, we need to:
+
+1. Retrieve previous messages.
+2. Include relevant history in the reasoning process or LLM prompt.
+3. Use that context to generate an appropriate response.
+
+Storing memory and understanding memory are two different things.
+
+## 13. Project Architecture
+
+Our AI agent now includes:
+
+```text
+ai-agent/
+│
+├── main.py
+├── memory.py
+├── calculator.py
+├── websearch.py
+├── api_tool.py
+├── tool_response.py
+├── tool_logger.py
+├── tool_usage.log
+│
+└── requirements.txt
+```
+
+Responsibilities:
+
+| File | Responsibility |
+|---|---|
+| main.py | Agent workflow and tool selection |
+| memory.py | Short-term conversation memory |
+| calculator.py | Safe mathematical calculations |
+| websearch.py | Internet search |
+| api_tool.py | External API communication |
+| tool_response.py | Standard tool responses |
+| tool_logger.py | Tool usage logging |
+
+## 14. Important Concepts Learned
+
+| Concept | Meaning |
+|---|---|
+| AI memory | Information retained by an agent |
+| Short-term memory | Temporary conversation context |
+| Long-term memory | Persistent information |
+| Class | Blueprint for creating objects |
+| Constructor | Initialises an object |
+| List | Stores multiple messages |
+| Dictionary | Stores key-value pairs |
+| append() | Adds an item to a list |
+| pop() | Removes an item from a list |
+| clear() | Removes all list items |
+| Conversation history | Previously stored messages |
+| Context | Relevant information from previous interactions |
+
+## 15. Key Takeaways
+
+1. Memory allows AI agents to retain information.
+2. Short-term memory stores temporary conversation context.
+3. Long-term memory stores information persistently.
+4. Python lists and dictionaries can implement basic short-term memory.
+5. Classes help organise memory functionality.
+6. Memory can be limited to a fixed number of messages.
+7. Previous interactions can be retrieved using a memory object.
+8. Storing conversation history does not automatically make an agent context-aware.
+9. Memory needs to be incorporated into the agent's reasoning to support contextual responses.
+
+## 16. Reflection
+
+Today, I learned how memory works in AI agents and why it is important for maintaining conversation context.
+
+Previously, my agent could execute tools, handle errors, coordinate multiple operations and record tool usage.
+
+However, it could not retain previous interactions.
+
+I created a short-term memory system using Python classes, lists and dictionaries.
+
+I also learned the difference between short-term and long-term memory and how conversation history can be stored temporarily.
+
+**My main learning:** An intelligent agent needs more than tools. It also needs memory to maintain context and support meaningful interactions.
+
+---
+
+**Day 203 of 365 – Memory & Planning**
